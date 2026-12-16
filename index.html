@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>부모님 돌봄 가이드 · 돌봄노트</title>
+  <style>
+    :root {
+      --bg: #F4EFE4;
+      --surface: #FAF7F0;
+      --card: #FFFFFF;
+      --ink: #242A23;
+      --muted: #666F63;
+      --line: #E3DCCE;
+      --sage: #6E8B62;
+      --sage-deep: #4F6B45;
+      --sage-soft: #E9F0E5;
+      --warm-accent: #C78D4E;
+      --shadow: 0 8px 24px rgba(36, 42, 35, 0.06);
+      --radius: 16px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #171B16;
+        --surface: #1E231D;
+        --card: #252B24;
+        --ink: #EEF1EC;
+        --muted: #A9B3A5;
+        --line: #343C32;
+        --sage: #86A678;
+        --sage-deep: #9FBE91;
+        --sage-soft: #283326;
+        --warm-accent: #DFA86B;
+        --shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    img { max-width: 100%; display: block; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+
+    .wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 0 16px calc(32px + env(safe-area-inset-bottom));
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand img {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+
+    .brand-text strong {
+      display: block;
+      font-family: "Hahmlet", "Pretendard", serif;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .brand-text span {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .nav {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      max-width: 100%;
+      padding-bottom: 2px;
+    }
+
+    .nav button {
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav button.active {
+      background: var(--sage);
+      color: #fff;
+    }
+
+    /* Hero */
+    .hero {
+      margin-top: 18px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-banner {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+    }
+
+    @media (min-width: 720px) {
+      .hero-banner { height: 200px; }
+    }
+
+    .hero-body {
+      padding: 20px;
+      display: grid;
+      gap: 16px;
+    }
+
+    @media (min-width: 760px) {
+      .hero-body {
+        grid-template-columns: 1.4fr 1fr;
+        align-items: center;
+        padding: 24px 28px;
+      }
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--sage-soft);
+      color: var(--sage-deep);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-family: "Hahmlet", "Pretendard", serif;
+      font-size: clamp(21px, 3vw, 28px);
+      line-height: 1.35;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .btn-primary {
+      background: var(--sage);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      padding: 10px 16px;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .hero-stats {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .stat-box strong {
+      display: block;
+      font-size: 17px;
+      color: var(--sage-deep);
+    }
+
+    .stat-box span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Section Header */
+    .section-head {
+      margin: 28px 0 14px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-family: "Hahmlet", "Pretendard", serif;
+      font-size: 20px;
+    }
+
+    .section-head p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Category Pills */
+    .chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .chip {
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .chip.active {
+      background: var(--sage-soft);
+      border-color: var(--sage);
+      color: var(--sage-deep);
+    }
+
+    /* Article Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 720px) {
+      .grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .article-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      transition: transform 0.15s;
+    }
+
+    .article-card:active { transform: scale(0.99); }
+
+    .article-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      background: var(--surface);
+    }
+
+    .article-body {
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .article-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--sage-deep);
+      font-weight: 700;
+    }
+
+    .article-meta time {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .article-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .article-excerpt {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .article-more {
+      margin-top: auto;
+      padding-top: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--sage-deep);
+    }
+
+    /* Calculator Panel */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .calc-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    @media (min-width: 720px) {
+      .calc-grid { grid-template-columns: 1fr 1fr; align-items: start; }
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .seg {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .seg button {
+      padding: 9px 8px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .seg button.active {
+      background: var(--sage);
+      color: #fff;
+      border-color: var(--sage);
+    }
+
+    .calc-result {
+      background: var(--sage-soft);
+      border: 1px solid color-mix(in srgb, var(--sage) 35%, transparent);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .calc-result .label {
+      font-size: 12.5px;
+      color: var(--sage-deep);
+      font-weight: 700;
+    }
+
+    .calc-result .big {
+      font-size: 26px;
+      font-weight: 800;
+      margin: 4px 0 10px;
+      color: var(--ink);
+    }
+
+    .calc-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13.5px;
+      padding: 6px 0;
+      border-top: 1px dashed color-mix(in srgb, var(--sage) 30%, transparent);
+    }
+
+    /* About & Contact */
+    .about-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: grid;
+      gap: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    @media (min-width: 720px) {
+      .about-card { grid-template-columns: auto 1fr auto; align-items: center; }
+    }
+
+    .about-logo {
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      object-fit: cover;
+      border: 1px solid var(--line);
+    }
+
+    .about-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .btn-link.primary { background: var(--sage); color: #fff; }
+    .btn-link.outline { background: var(--surface); border: 1px solid var(--line); }
+
+    /* Modal Reader */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 18, 15, 0.56);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    @media (min-width: 720px) {
+      .modal-backdrop { align-items: center; padding: 24px; }
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--card);
+      width: 100%;
+      max-width: 720px;
+      max-height: 88vh;
+      border-radius: 20px;
+      border: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    }
+
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-head span {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--sage-deep);
+    }
+
+    .modal-close {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .modal-body img {
+      border-radius: 12px;
+      margin-bottom: 16px;
+      max-height: 260px;
+      width: 100%;
+      object-fit: cover;
+    }
+
+    .modal-body h3 {
+      font-family: "Hahmlet", "Pretendard", serif;
+      font-size: 20px;
+      line-height: 1.38;
+      margin: 0 0 12px;
+    }
+
+    .modal-body h4 {
+      margin: 18px 0 8px;
+      font-size: 15.5px;
+      color: var(--sage-deep);
+    }
+
+    .modal-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 13px;
+    }
+
+    .modal-body th, .modal-body td {
+      border: 1px solid var(--line);
+      padding: 8px 10px;
+      text-align: left;
+    }
+
+    .modal-body th {
+      background: var(--surface);
+      font-weight: 700;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="assets/logo.jpg" alt="돌봄노트 로고" />
+        <div class="brand-text">
+          <strong>부모님 돌봄 가이드</strong>
+          <span>주야간보호 · 방문요양 정보 포털</span>
+        </div>
+      </div>
+      <nav class="nav" aria-label="주 메뉴">
+        <button class="active" data-section="all">홈</button>
+        <button data-section="articles">돌봄 정보</button>
+        <button data-section="calc">한도·비용 계산</button>
+        <button data-section="about">소개 · 문의</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Hero -->
+    <section class="hero" id="sec-hero">
+      <img class="hero-banner" src="assets/banner-966x217.jpg" alt="부모님 돌봄 가이드 배너" />
+      <div class="hero-body">
+        <div>
+          <span class="badge">🌿 김포 · 주간보호센터 8년 경력 사회복지사 정리</span>
+          <h1>부모님 돌봄, 처음이라 막막할 때 꼭 필요한 정보만 모았어요</h1>
+          <p>주야간보호센터와 방문요양의 차이부터 2027년 장기요양 수가 변화, 김포 지역 무료 지원 기관까지 보호자 눈높이로 쉽게 풀어드립니다.</p>
+          <div class="hero-actions">
+            <button class="btn-primary" onclick="openArticle('daycare-vs-homecare')">주간보호 vs 방문요양 보기</button>
+            <button class="btn-secondary" onclick="jumpTo('sec-calc')">내년 월 한도액 계산하기</button>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-box">
+            <strong>주 3회</strong>
+            <span>화·목·토 새 정보 업데이트</span>
+          </div>
+          <div class="stat-box">
+            <strong>2027 기준</strong>
+            <span>1·2등급 한도액 15.1%↑</span>
+          </div>
+          <div class="stat-box">
+            <strong>김포 특화</strong>
+            <span>치매안심센터 · 복지관 안내</span>
+          </div>
+          <div class="stat-box">
+            <strong>공식 검증</strong>
+            <span>복지부 · 건보공단 기준 반영</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Articles -->
+    <section id="sec-articles">
+      <div class="section-head">
+        <div>
+          <h2>📚 돌봄 정보 아카이브</h2>
+          <p>카드를 누르면 본문과 비교표를 바로 읽을 수 있어요.</p>
+        </div>
+      </div>
+
+      <div class="chips" role="tablist">
+        <button class="chip active" data-cat="전체">전체</button>
+        <button class="chip" data-cat="노인장기요양 정보">노인장기요양 정보</button>
+        <button class="chip" data-cat="보호자 도움 정보">보호자 도움 정보</button>
+        <button class="chip" data-cat="김포 지역 돌봄 정보">김포 지역 돌봄 정보</button>
+      </div>
+
+      <div class="grid" id="article-grid"></div>
+    </section>
+
+    <!-- Calculator -->
+    <section id="sec-calc">
+      <div class="section-head">
+        <div>
+          <h2>🧮 2027년 재가급여 월 한도액 · 본인부담금 계산기</h2>
+          <p>2026년 10월 30일 제5차 장기요양위원회 의결 기준(주야간보호·방문요양 통합)</p>
+        </div>
+      </div>
+
+      <div class="panel calc-grid">
+        <div>
+          <div class="field" style="margin-bottom: 16px;">
+            <label>1. 어르신 장기요양등급</label>
+            <div class="seg" id="grade-seg">
+              <button data-grade="1" class="active">1등급</button>
+              <button data-grade="2">2등급</button>
+              <button data-grade="3">3등급</button>
+              <button data-grade="4">4등급</button>
+              <button data-grade="5">5등급</button>
+              <button data-grade="인지">인지지원</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>2. 본인부담률</label>
+            <div class="seg" id="rate-seg">
+              <button data-rate="0.15" class="active">일반 15%</button>
+              <button data-rate="0.09">감경 9%</button>
+              <button data-rate="0.06">감경 6%</button>
+              <button data-rate="0">기초수급 0%</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="calc-result">
+          <div class="label">2027년 월 급여 한도액 (총액 기준)</div>
+          <div class="big" id="res-limit">2,891,400원</div>
+          <div class="calc-row">
+            <span>2026년 대비 인상</span>
+            <strong id="res-diff">+378,500원 (15.1%)</strong>
+          </div>
+          <div class="calc-row">
+            <span>한도 100% 이용 시 본인부담</span>
+            <strong id="res-copay">약 433,710원</strong>
+          </div>
+          <div class="calc-row">
+            <span>3시간 방문요양 최대 횟수</span>
+            <strong id="res-visits">월 48회 내외</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section id="sec-about">
+      <div class="section-head">
+        <div>
+          <h2>🏡 돌봄노트 소개 및 문의</h2>
+          <p>궁금한 점이나 다뤄 드렸으면 하는 주제는 네이버 블로그로 남겨 주세요.</p>
+        </div>
+      </div>
+
+      <div class="about-card">
+        <img class="about-logo" src="assets/logo.jpg" alt="돌봄노트" />
+        <div>
+          <strong style="font-size:16px; display:block; margin-bottom:4px;">돌봄노트 (김포 주간보호센터 8년 경력 사회복지사)</strong>
+          <p style="margin:0; font-size:13.5px; color:var(--muted);">
+            어르신을 직접 모시며 쌓은 현장 경험을 바탕으로 보호자분들이 시행착오를 줄이실 수 있도록 정확한 장기요양 정보와 김포 지역 돌봄 자원을 정리합니다.
+          </p>
+        </div>
+        <div class="about-actions">
+          <a class="btn-link outline" href="https://blog.naver.com/leehyung1204" target="_blank" rel="noopener">네이버 블로그 열기</a>
+          <button type="button" class="btn-link primary" onclick="jumpTo('sec-articles')">돌봄 정보 전체 보기</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Article Modal -->
+  <div class="modal-backdrop" id="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <article class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <span id="modal-cat">카테고리</span>
+        <button class="modal-close" onclick="closeModal()">닫기 ✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </article>
+  </div>
+
+  <script>
+    const ARTICLES = [
+      {
+        id: "ltc-2027",
+        category: "노인장기요양 정보",
+        date: "2026.12.15",
+        thumb: "assets/thumb-1-ltc.jpg",
+        title: "2027년 주야간보호·방문요양 수가 인상 총정리",
+        excerpt: "1·2등급 재가 월 한도액이 15.1% 크게 늘어나고, 주야간보호·방문요양 수가는 약 3.5~3.8% 인상됩니다.",
+        html: `
+          <img src="assets/thumb-1-ltc.jpg" alt="2027년 수가 인상 비교" />
+          <h3>2027년 주야간보호·방문요양 수가 인상 총정리 (2026년 비교표)</h3>
+          <p>2026년 10월 30일 보건복지부 제5차 장기요양위원회에서 의결된 2027년도 수가와 월 한도액을 기준으로 핵심 변화를 정리했습니다.</p>
+          <h4>1. 내년부터 달라지는 핵심 3가지</h4>
+          <ul>
+            <li><strong>1·2등급 재가 월 한도액 15.1% 대폭 인상</strong>: 집에서 돌봄을 이어가실 수 있도록 시설급여 월 최대 이용료의 100% 수준까지 확대됩니다.</li>
+            <li><strong>주야간보호·방문요양 수가 약 3.5~3.8% 인상</strong>: 일반 대상자(15%)의 회당 본인부담금이 소폭 오릅니다.</li>
+            <li><strong>방문요양 유급휴일 가산율</strong>이 50%에서 60%로 높아집니다.</li>
+          </ul>
+          <h4>2. 등급별 재가급여 월 한도액 비교</h4>
+          <table>
+            <thead><tr><th>등급</th><th>2026년</th><th>2027년</th><th>인상률</th></tr></thead>
+            <tbody>
+              <tr><td>1등급</td><td>2,512,900원</td><td>2,891,400원</td><td>+15.1%</td></tr>
+              <tr><td>2등급</td><td>2,331,200원</td><td>2,682,300원</td><td>+15.1%</td></tr>
+              <tr><td>3등급</td><td>1,528,200원</td><td>1,586,300원</td><td>+3.8%</td></tr>
+              <tr><td>4등급</td><td>1,409,700원</td><td>1,462,000원</td><td>+3.7%</td></tr>
+              <tr><td>5등급</td><td>1,208,900원</td><td>1,254,900원</td><td>+3.8%</td></tr>
+              <tr><td>인지지원</td><td>676,320원</td><td>700,200원</td><td>+3.5%</td></tr>
+            </tbody>
+          </table>
+        `
+      },
+      {
+        id: "daycare-vs-homecare",
+        category: "보호자 도움 정보",
+        date: "2026.12.10",
+        thumb: "assets/thumb-2-daycare-fixed3.jpg",
+        title: "주간보호센터와 방문요양의 정의 및 차이, 선택 기준",
+        excerpt: "어르신 유치원이라 불리는 주야간보호와 1:1 가정 방문 돌봄인 방문요양 중 부모님께 맞는 기준을 비교합니다.",
+        html: `
+          <img src="assets/thumb-2-daycare-fixed3.jpg" alt="주간보호센터" />
+          <h3>주간보호센터와 방문요양의 정의 및 차이</h3>
+          <p>두 서비스 모두 요양원에 입소하지 않고 댁에서 지내며 이용하는 <strong>재가급여</strong>이지만, 이용 방식과 장점이 뚜렷하게 다릅니다.</p>
+          <h4>1. 주간보호센터(주·야간보호)</h4>
+          <p>센터 차량(송영)으로 댁 앞까지 모셔오고 모셔다 드리며, 하루 8~10시간 안팎 동안 인지 자극·체조·식사·건강 체크를 함께 제공합니다. 낮 시간 직장 생활을 하시는 보호자분들께 특히 든든합니다.</p>
+          <h4>2. 방문요양</h4>
+          <p>요양보호사가 어르신 댁을 방문해 1회 30분~240분 이상 단위로 신체활동·가사(어르신 본인분)·인지 정서 지원을 제공합니다. 외출이 어렵거나 낯선 환경을 힘들어하시는 어르신께 알맞습니다.</p>
+          <table>
+            <thead><tr><th>구분</th><th>주간보호센터</th><th>방문요양</th></tr></thead>
+            <tbody>
+              <tr><td>장소</td><td>센터 등원(차량 송영)</td><td>어르신 자택 방문</td></tr>
+              <tr><td>돌봄 형태</td><td>또래와 함께 프로그램</td><td>1:1 맞춤 케어</td></tr>
+              <tr><td>추천 대상</td><td>사회성·낮 돌봄 필요</td><td>거동 불편·집 선호</td></tr>
+            </tbody>
+          </table>
+        `
+      },
+      {
+        id: "gimpo-agencies",
+        category: "김포 지역 돌봄 정보",
+        date: "2026.12.12",
+        thumb: "assets/thumb-4-gimpo.jpg",
+        title: "김포에서 부모님 돌봄 시작할 때 꼭 알면 좋은 핵심 기관 3곳",
+        excerpt: "김포시 치매안심센터(남부·북부), 노인복지관 2곳, 등급 전 무료 노인맞춤돌봄서비스 연락처와 지원 내역입니다.",
+        html: `
+          <img src="assets/thumb-4-gimpo.jpg" alt="김포 돌봄 기관 안내" />
+          <h3>김포에서 부모님 돌봄 시작할 때 핵심 기관 3곳</h3>
+          <h4>1. 김포시 치매안심센터 (남부 · 북부)</h4>
+          <ul>
+            <li><strong>남부</strong>: 김포시 사우중로73번길 52 래미안프라자 4층 · ☎ 031-5186-4169~4170</li>
+            <li><strong>북부(통진·양촌 등)</strong>: ☎ 031-5186-4212~4217</li>
+            <li>1·2단계 치매 조기검진 무료, 3단계 감별검사비 최대 8만 원 지원, 기저귀 등 조호물품 무상 지원(등록 재가 치매 어르신 최대 1년).</li>
+          </ul>
+          <h4>2. 김포시 노인복지관 (남부 · 북부)</h4>
+          <ul>
+            <li><strong>김포시노인종합복지관(남부)</strong>: 사우중로 74번길 48 · ☎ 031-997-9300</li>
+            <li><strong>김포시북부노인복지관(북부)</strong>: 통진읍 마송1로 16번길 40-2 · ☎ 031-984-0108</li>
+          </ul>
+          <h4>3. 등급 신청 전이라면? 노인맞춤돌봄서비스</h4>
+          <p>아직 장기요양등급이 없으셔도 만 65세 이상 취약 어르신이라면 읍면동 행정복지센터에서 무료 안부 확인·생활 지원 상담을 받으실 수 있습니다.</p>
+        `
+      }
+    ];
+
+    const GRADE_DATA = {
+      "1": { limit: 2891400, diff: "+378,500원 (15.1%)", visits: "월 48회 내외 (3시간)" },
+      "2": { limit: 2682300, diff: "+351,100원 (15.1%)", visits: "월 45회 내외 (3시간)" },
+      "3": { limit: 1586300, diff: "+58,100원 (3.8%)", visits: "주간보호·방문요양 조합" },
+      "4": { limit: 1462000, diff: "+52,300원 (3.7%)", visits: "주간보호·방문요양 조합" },
+      "5": { limit: 1254900, diff: "+46,000원 (3.8%)", visits: "인지활동형 프로그램 중심" },
+      "인지": { limit: 700200, diff: "+23,880원 (3.5%)", visits: "주야간보호 등 인지지원" }
+    };
+
+    let currentCat = "전체";
+    let currentGrade = "1";
+    let currentRate = 0.15;
+
+    function renderArticles() {
+      const grid = document.getElementById("article-grid");
+      const list = currentCat === "전체" ? ARTICLES : ARTICLES.filter(a => a.category === currentCat);
+      grid.innerHTML = list.map(a => `
+        <button class="article-card" onclick="openArticle('${a.id}')">
+          <img class="article-thumb" src="${a.thumb}" alt="${a.title}" />
+          <div class="article-body">
+            <div class="article-meta">
+              <span>${a.category}</span>
+              <time>${a.date}</time>
+            </div>
+            <h3 class="article-title">${a.title}</h3>
+            <p class="article-excerpt">${a.excerpt}</p>
+            <div class="article-more">자세히 읽기 →</div>
+          </div>
+        </button>
+      `).join("");
+    }
+
+    function openArticle(id) {
+      const a = ARTICLES.find(x => x.id === id);
+      if (!a) return;
+      document.getElementById("modal-cat").textContent = `${a.category} · ${a.date}`;
+      document.getElementById("modal-body").innerHTML = a.html;
+      document.getElementById("modal-backdrop").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("modal-backdrop").classList.remove("open");
+    }
+
+    function updateCalc() {
+      const d = GRADE_DATA[currentGrade];
+      const copay = Math.round(d.limit * currentRate);
+      document.getElementById("res-limit").textContent = d.limit.toLocaleString("ko-KR") + "원";
+      document.getElementById("res-diff").textContent = d.diff;
+      document.getElementById("res-copay").textContent = copay === 0 ? "0원" : `약 ${copay.toLocaleString("ko-KR")}원`;
+      document.getElementById("res-visits").textContent = d.visits;
+    }
+
+    function jumpTo(id) {
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    document.querySelectorAll(".chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".chip").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentCat = btn.dataset.cat;
+        renderArticles();
+      });
+    });
+
+    document.querySelectorAll("#grade-seg button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#grade-seg button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentGrade = btn.dataset.grade;
+        updateCalc();
+      });
+    });
+
+    document.querySelectorAll("#rate-seg button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#rate-seg button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentRate = parseFloat(btn.dataset.rate);
+        updateCalc();
+      });
+    });
+
+    document.querySelectorAll(".nav button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const sec = btn.dataset.section;
+        if (sec === "all") window.scrollTo({ top: 0, behavior: "smooth" });
+        else if (sec === "articles") jumpTo("sec-articles");
+        else if (sec === "calc") jumpTo("sec-calc");
+        else if (sec === "about") jumpTo("sec-about");
+      });
+    });
+
+    renderArticles();
+    updateCalc();
+  </script>
+</body>
+</html>
